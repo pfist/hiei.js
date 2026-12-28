@@ -371,21 +371,23 @@ export async function createInteractionHandler (client, config) {
   function normalizeOptions(options) {
     const normalized = options.map((o) => {
       const result = Object.fromEntries(
-        Object.entries(o).filter(([_key, value]) => value != null)
+        Object.entries(o).filter(([key, value]) => {
+          return value != null && !(key === 'required' && value === false)
+        })
       )
       if (result.options) result.options = normalizeOptions(result.options)
       if (result.choices) result.choices = normalizeOptions(result.choices)
       return result
     })
 
-    return normalized.sort((a, b) => a.name.localeCompare(b.name))
+    return normalized
   }
 
   async function registerCommands () {
     const rest = new REST({ version: '10' }).setToken(client.token)
     const application = client.application.id
     const guild = process.env.GUILD
-    const localCommands = Array.from(commands.values()).map(cmd => normalizeCommand(cmd.data.toJSON()))
+    const localCommands = Array.from(commands.values()).map(cmd => cmd.data.toJSON())
     let remoteCommands
 
     dispatch.emit(Events.Sync.Started, {
@@ -417,7 +419,7 @@ export async function createInteractionHandler (client, config) {
           await rest.post(`/applications/${application}/guilds/${guild}/commands`, { body: command })
           log.info(`Registered ${commandType[command.type]} command "${command.name}"`)
           created++
-        } else if (!isDeepStrictEqual(command, normalizeCommand(remoteCommand), true)) {
+        } else if (!isDeepStrictEqual(normalizeCommand(command), normalizeCommand(remoteCommand), true)) {
           await rest.patch(`/applications/${application}/guilds/${guild}/commands/${remoteCommand.id}`, { body: command })
           log.info(`Updated ${commandType[command.type]} command "${command.name}"`)
           updated++
