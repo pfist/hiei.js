@@ -36,26 +36,30 @@ export async function buildSlashCommand(command) {
 function buildSlashCommandOption (data, option) {
   const optionBuilders = {
     'attachment': (data, option) => {
-      data.addAttachmentOption(o =>
+      data.addAttachmentOption(o => {
         o
           .setName(option.name)
           .setDescription(option.description)
-          .setRequired(option.required ?? false))
+        if (option.required) o.setRequired(option.required)
+        return o
+      })
     },
     'boolean': (data, option) => {
-      data.addBooleanOption(o =>
+      data.addBooleanOption(o =>{
         o
           .setName(option.name)
           .setDescription(option.description)
-          .setRequired(option.required ?? false))
+        if (option.required) o.setRequired(option.required)
+        return o
+      })
     },
     'channel': (data, option) => {
       data.addChannelOption(o => {
         o
           .setName(option.name)
           .setDescription(option.description)
-          .setRequired(option.required ?? false)
         if (o.types) o.addChannelTypes(option.types)
+        if (option.required) o.setRequired(option.required)
         return o
       })
     },
@@ -64,51 +68,55 @@ function buildSlashCommandOption (data, option) {
         o
           .setName(option.name)
           .setDescription(option.description)
-          .setRequired(option.required ?? false)
         if (option.choices) o.addChoices(option.choices)
         if (option.autocomplete) o.setAutocomplete(true)
         if (option.min) o.setMinValue(option.min)
         if (option.max) o.setMaxValue(option.max)
+        if (option.required) o.setRequired(option.required)
         return o
       })
     },
     'mentionable': (data, option) => {
-      data.addMentionableOption(o =>
+      data.addMentionableOption(o => {
         o
           .setName(option.name)
           .setDescription(option.description)
-          .setRequired(option.required ?? false))
+        if (option.required) o.setRequired(option.required)
+        return o
+      })
     },
     'number': (data, option) => {
       data.addNumberOption(o => {
         o
           .setName(option.name)
           .setDescription(option.description)
-          .setRequired(option.required ?? false)
         if (option.choices) o.addChoices(option.choices)
         if (option.autocomplete) o.setAutocomplete(true)
         if (option.min) o.setMinValue(option.min)
         if (option.max) o.setMaxValue(option.max)
+        if (option.required) o.setRequired(option.required)
         return o
       })
     },
     'role': (data, option) => {
-      data.addRoleOption(o =>
+      data.addRoleOption(o => {
         o
           .setName(option.name)
           .setDescription(option.description)
-          .setRequired(option.required ?? false))
+        if (option.required) o.setRequired(option.required)
+        return o
+      })
     },
     'string': (data, option) => {
       data.addStringOption(o => {
         o
           .setName(option.name)
           .setDescription(option.description)
-          .setRequired(option.required ?? false)
         if (option.choices) o.addChoices(option.choices)
         if (option.autocomplete) o.setAutocomplete(true)
         if (option.min) o.setMinLength(option.min)
         if (option.max) o.setMaxLength(option.max)
+        if (option.required) o.setRequired(option.required)
         return o
       })
     },
@@ -119,11 +127,13 @@ function buildSlashCommandOption (data, option) {
       data.addSubcommandGroup(group => buildSubcommandGroup(group, option))
     },
     'user': (data, option) => {
-      data.addUserOption(o =>
+      data.addUserOption(o => {
         o
           .setName(option.name)
           .setDescription(option.description)
-          .setRequired(option.required ?? false))
+        if (option.required) o.setRequired(option.required)
+        return o
+      })
     }
   }
 
